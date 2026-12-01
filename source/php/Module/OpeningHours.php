@@ -297,6 +297,47 @@ class OpeningHours extends \Modularity\Module
     }
 
     /**
+     * Keep every shift when several special rows share a date.
+     *
+     * @param array<string, array{slots: array<int, array<string, mixed>>, description: string}> $allSpecialHours
+     * @param string $dateKey
+     * @param array<int, array<string, mixed>> $slots
+     */
+    private function rememberSpecialHours(array &$allSpecialHours, string $dateKey, array $slots): void
+    {
+        if (!isset($allSpecialHours[$dateKey])) {
+            $allSpecialHours[$dateKey] = [
+                'slots' => $slots,
+                'description' => $this->dayDescriptionFromSlots($slots),
+            ];
+            return;
+        }
+
+        $merged = [];
+        foreach ([$allSpecialHours[$dateKey]['slots'], $slots] as $set) {
+            foreach ($set as $slot) {
+                if (!empty($slot['closed'])) {
+                    continue;
+                }
+                $merged[] = $slot;
+            }
+        }
+
+        if ($merged === []) {
+            $merged = [['closed' => true]];
+        } else {
+            usort($merged, function (array $a, array $b): int {
+                return strcmp((string) ($a['open'] ?? ''), (string) ($b['open'] ?? ''));
+            });
+        }
+
+        $allSpecialHours[$dateKey] = [
+            'slots' => $merged,
+            'description' => $this->dayDescriptionFromSlots($merged),
+        ];
+    }
+
+    /**
      * @param array<int, array<string, mixed>> $slots
      */
     private function dayDescriptionFromSlots(array $slots): string
@@ -525,10 +566,7 @@ class OpeningHours extends \Modularity\Module
                     $specialDescription,
                     $special['extraHours'] ?? null
                 );
-                $allSpecialHours[$dateKey] = [
-                    'slots' => $specialSlots,
-                    'description' => $this->dayDescriptionFromSlots($specialSlots),
-                ];
+                $this->rememberSpecialHours($allSpecialHours, $dateKey, $specialSlots);
             }
 
             // Generate weeks for the range
