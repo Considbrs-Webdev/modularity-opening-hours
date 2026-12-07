@@ -137,7 +137,7 @@
 
     &__row {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: fit-content(16rem) minmax(0, 1fr);
         align-items: start;
         margin: 0;
         border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -165,6 +165,7 @@
         column-gap: 0.5rem;
         row-gap: 0.35rem;
         align-items: baseline;
+        min-width: 0;
         margin: 0;
         padding: 0.6rem 1rem;
     }
@@ -206,7 +207,23 @@
         font-weight: 400;
         font-style: normal;
         opacity: 0.8;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
+    }
+
+    &--stacked &__row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &--stacked &__day {
+        padding-bottom: 0;
+    }
+
+    &--stacked &__slots {
+        padding-top: 0.25rem;
+    }
+
+    &--stacked &__description {
+        min-width: 0;
     }
 }
 
