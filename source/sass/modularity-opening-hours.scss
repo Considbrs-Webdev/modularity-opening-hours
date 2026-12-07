@@ -4,6 +4,8 @@
 
 .mod-opening-hours {
     padding: 1rem;
+    container-type: inline-size;
+    container-name: opening-hours;
 
     &__featured {
         position: relative;
@@ -42,7 +44,18 @@
         font-weight: 700;
 
         &.mod-opening-hours__slots {
-            gap: 0.5rem;
+            display: grid;
+            grid-template-columns: max-content minmax(0, 1fr);
+            column-gap: 0.75rem;
+            row-gap: 0.35rem;
+            align-items: baseline;
+        }
+
+        .mod-opening-hours__slot {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+            align-items: baseline;
         }
 
         .mod-opening-hours__description {
@@ -129,15 +142,22 @@
         }
     }
 
+    // One grid for the visible week, so the day column is the longest weekday
+    // and the time column is the longest clock. Subgrid keeps every row on those tracks.
     &__list {
         display: grid;
+        grid-template-columns: max-content max-content minmax(0, 1fr);
+        column-gap: 1.25rem;
+        align-items: start;
         margin: 0;
+        min-width: 0;
         overflow: hidden;
     }
 
     &__row {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
         align-items: start;
         margin: 0;
         border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -153,24 +173,29 @@
     }
 
     &__day {
-        padding: 0.6rem 1rem;
+        grid-column: 1;
+        padding: 0.6rem 0 0.6rem 1rem;
         margin: 0;
         font-weight: 500;
-        // background: #f5f5f5;
+        white-space: nowrap;
     }
 
     &__slots {
         display: grid;
-        grid-template-columns: max-content minmax(0, 1fr);
-        column-gap: 0.5rem;
+        grid-template-columns: subgrid;
+        grid-column: 2 / -1;
         row-gap: 0.35rem;
         align-items: baseline;
+        min-width: 0;
         margin: 0;
-        padding: 0.6rem 1rem;
+        padding: 0.6rem 1rem 0.6rem 0;
     }
 
     &__slot {
-        display: contents;
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+        align-items: baseline;
     }
 
     &__slot--closed .mod-opening-hours__closed {
@@ -188,25 +213,59 @@
         font-variant-numeric: tabular-nums;
     }
 
-    &__detail {
-        grid-column: 2;
-        min-width: 0;
-        display: flex;
-        align-items: baseline;
-        gap: 0.4rem;
-    }
-
-    &__sep {
-        flex-shrink: 0;
-        opacity: 0.55;
-        font-weight: 400;
-    }
-
     &__description {
+        grid-column: 2;
         font-weight: 400;
         font-style: normal;
         opacity: 0.8;
-        overflow-wrap: anywhere;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+    &--stacked &__list {
+        grid-template-columns: max-content minmax(0, 1fr);
+    }
+
+    &--stacked &__day {
+        grid-column: 1 / -1;
+        padding-bottom: 0;
+    }
+
+    &--stacked &__slots {
+        grid-column: 1 / -1;
+        padding-top: 0.25rem;
+    }
+
+    &--stacked &__range,
+    &--stacked &__closed {
+        padding-inline-start: 1rem;
+    }
+
+    // A phone row cannot keep the full weekday label, the clock, and a whole
+    // word on one line. Put the date under the weekday so the comment track
+    // stays wide enough to wrap on words. Clocks still share one column.
+    @container opening-hours (max-width: 28rem) {
+        &__list {
+            column-gap: 0.3rem;
+        }
+
+        &__day {
+            padding-left: 0.35rem;
+            white-space: normal;
+        }
+
+        &__date {
+            display: block;
+        }
+
+        &__slots {
+            padding-right: 0;
+        }
+
+        &--stacked &__range,
+        &--stacked &__closed {
+            padding-inline-start: 0.35rem;
+        }
     }
 }
 

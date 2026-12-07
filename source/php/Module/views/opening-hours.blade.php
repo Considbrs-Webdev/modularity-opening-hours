@@ -8,7 +8,7 @@
     @endtypography
 @endif
 
-<div class="mod-opening-hours" data-current-week-index="{{ $currentWeekIndex }}" data-total-weeks="{{ $totalWeeks }}"
+<div class="mod-opening-hours{{ !empty($stackTimesUnderDay ?? null) ? ' mod-opening-hours--stacked' : '' }}" data-current-week-index="{{ $currentWeekIndex }}" data-total-weeks="{{ $totalWeeks }}"
     data-paging-mode="{{ !empty($showWeekNoInPaging) ? 'week-no' : 'index' }}"
     data-today-date-key="{{ $todayDateKey ?? '' }}"
     @if (!empty($inlineStyle)) style="{{ $inlineStyle }}" @endif>

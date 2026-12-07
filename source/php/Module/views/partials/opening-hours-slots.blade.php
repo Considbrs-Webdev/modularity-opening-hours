@@ -9,12 +9,9 @@
         @endphp
         <span class="mod-opening-hours__slot">
             <span class="mod-opening-hours__range">{{ $slot['open'] }} – {{ $slot['close'] }}</span>
-            <span class="mod-opening-hours__detail">
-                @if ($slotLabel !== '')
-                    <span class="mod-opening-hours__sep" aria-hidden="true">·</span>
-                    <span class="mod-opening-hours__description">{{ $slotLabel }}</span>
-                @endif
-            </span>
+            @if ($slotLabel !== '')
+                <span class="mod-opening-hours__description">{{ $slotLabel }}</span>
+            @endif
         </span>
     @endif
 @endforeach
