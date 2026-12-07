@@ -137,8 +137,9 @@
 
     &__row {
         display: grid;
-        grid-template-columns: fit-content(16rem) minmax(0, 1fr);
+        grid-template-columns: max-content minmax(0, 1fr);
         align-items: start;
+        container-type: inline-size;
         margin: 0;
         border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 
@@ -162,12 +163,24 @@
     &__slots {
         display: grid;
         grid-template-columns: max-content minmax(0, 1fr);
-        column-gap: 0.5rem;
+        column-gap: 0;
         row-gap: 0.35rem;
         align-items: baseline;
         min-width: 0;
         margin: 0;
         padding: 0.6rem 1rem;
+    }
+
+    // Pin the clock and comment to the right. The box stays as wide as that
+    // group until a long comment meets the weekday, then the comment wraps.
+    &__row > &__slots {
+        width: max-content;
+        max-width: 100%;
+        justify-self: end;
+    }
+
+    &__detail:not(:has(.mod-opening-hours__description)) {
+        display: none;
     }
 
     &__slot {
@@ -195,6 +208,7 @@
         display: flex;
         align-items: baseline;
         gap: 0.4rem;
+        margin-left: 0.5rem;
     }
 
     &__sep {
@@ -207,7 +221,41 @@
         font-weight: 400;
         font-style: normal;
         opacity: 0.8;
+        min-width: 0;
         overflow-wrap: break-word;
+    }
+
+    // A narrow row cannot fit a whole word beside the clock. Drop the comment
+    // under the clock and let it use the slots width, still pinned to the right.
+    @container (max-width: 36rem) {
+        &__row > &__slots &__slot {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            column-gap: 0.5rem;
+            row-gap: 0.15rem;
+            grid-column: 1 / -1;
+        }
+
+        &__row > &__slots &__range,
+        &__row > &__slots &__detail {
+            grid-column: auto;
+        }
+
+        &__row > &__slots &__detail {
+            margin-left: 0;
+            flex: 0 1 auto;
+            max-width: 100%;
+            min-width: min-content;
+        }
+
+        &__row > &__slots &__description {
+            min-width: min-content;
+        }
+
+        &--stacked &__row > &__slots &__slot {
+            justify-content: flex-start;
+        }
     }
 
     &--stacked &__row {
@@ -218,12 +266,11 @@
         padding-bottom: 0;
     }
 
-    &--stacked &__slots {
+    &--stacked &__row > &__slots {
+        width: 100%;
+        max-width: none;
+        justify-self: stretch;
         padding-top: 0.25rem;
-    }
-
-    &--stacked &__description {
-        min-width: 0;
     }
 }
 
